@@ -1,0 +1,9 @@
+ARG MAKE_JOBS="1"
+ARG DEBIAN_FRONTEND="noninteractive"
+
+# Install ART ACPCdetect.
+FROM buildpack-deps:bookworm AS acpcdetect-builder
+WORKDIR /opt/art
+COPY acpcdetect_V2.2_LinuxCentOS6.7.tar.gz /opt/art/acpcdetect_V2.2_LinuxCentOS6.7.tar.gz
+RUN tar -xf acpcdetect_V2.2_LinuxCentOS6.7.tar.gz
+

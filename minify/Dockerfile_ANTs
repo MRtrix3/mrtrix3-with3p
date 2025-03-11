@@ -1,0 +1,29 @@
+ARG MAKE_JOBS="1"
+ARG DEBIAN_FRONTEND="noninteractive"
+
+# Compile and install ANTs.
+FROM buildpack-deps:bookworm AS ants-builder
+RUN apt-get -qq update \
+    && apt-get install -yq --no-install-recommends \
+        cmake \
+        make \
+    && rm -rf /var/lib/apt/lists/*
+ARG MAKE_JOBS
+WORKDIR /src/ants
+RUN curl -fsSL https://github.com/ANTsX/ANTs/archive/v2.5.2.tar.gz \
+    | tar xz --strip-components 1 \
+    && mkdir build \
+    && cd build \
+    && cmake \
+        -DBUILD_SHARED_LIBS:BOOL=OFF \
+        -DBUILD_TESTING:BOOL=OFF \
+        -DCMAKE_BUILD_TYPE:STRING=Release \
+        -DCMAKE_INSTALL_PREFIX:PATH=/opt/ants \
+        -DRUN_LONG_TESTS:BOOL=OFF \
+        -DRUN_SHORT_TESTS:BOOL=OFF \
+        .. \
+    && make -j $MAKE_JOBS \
+    && cd ANTS-build \
+    && make install \
+    && cp /src/ants/ANTSCopyright.txt /opt/ants/ANTSCopyright.txt
+
