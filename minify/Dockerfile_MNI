@@ -1,0 +1,8 @@
+ARG MAKE_JOBS="1"
+ARG DEBIAN_FRONTEND="noninteractive"
+
+# Obtain MNI template data to be used in executing exemplar commands
+FROM buildpack-deps:bookworm AS mni-installer
+WORKDIR /opt/mni
+RUN wget http://www.bic.mni.mcgill.ca/~vfonov/icbm/2009/mni_icbm152_nlin_asym_09c_nifti.zip \
+    && unzip -j mni_icbm152_nlin_asym_09c_nifti.zip

@@ -1,0 +1,40 @@
+ARG MAKE_JOBS="1"
+ARG DEBIAN_FRONTEND="noninteractive"
+
+# Install FSL.
+FROM buildpack-deps:bookworm AS fsl-installer
+WORKDIR /opt/fsl
+RUN apt-get -qq update \
+    && apt-get install -yq --no-install-recommends \
+        bc \
+        dc \
+        file \
+        libfontconfig1 \
+        libfreetype6 \
+        libgl1-mesa-dev \
+        libgl1-mesa-dri \
+        libglu1-mesa-dev \
+        libgomp1 \
+        libice6 \
+        libopenblas0 \
+        libxcursor1 \
+        libxft2 \
+        libxinerama1 \
+        libxrandr2 \
+        libxrender1 \
+        libxt6 \
+        python3 \
+        sudo \
+        wget \
+    && rm -rf /var/lib/apt/lists/*
+## TODO Currently issue with FSL installer wherein a checksum fails
+##   and the installer fails to update;
+##   issues with the publicly visible installer script then manifest
+## As a patch fix for now, force the update regardless of checksum
+#RUN wget https://fsl.fmrib.ox.ac.uk/fsldownloads/fslinstaller.py \
+#    && sed -i '/    if checksum:/c\    if False:' fslinstaller.py \
+#    && python3 fslinstaller.py -V 6.0.7.7 -d /opt/fsl -m -o
+COPY fslinstaller.py fslinstaller.py
+RUN sed -i '/    if checksum:/c\    if False:' fslinstaller.py \
+    && python3 fslinstaller.py -V 6.0.7.7 -d /opt/fsl -m -o
+

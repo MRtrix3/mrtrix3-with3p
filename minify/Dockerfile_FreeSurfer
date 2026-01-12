@@ -1,0 +1,9 @@
+ARG MAKE_JOBS="1"
+ARG DEBIAN_FRONTEND="noninteractive"
+
+# Install FreeSurfer
+FROM buildpack-deps:bookworm AS freesurfer-installer
+WORKDIR /opt/freesurfer
+RUN curl -fsSL https://surfer.nmr.mgh.harvard.edu/pub/dist/freesurfer/7.3.2/freesurfer-linux-ubuntu20_amd64-7.3.2.tar.gz \
+    | tar xz --strip-components 1
+

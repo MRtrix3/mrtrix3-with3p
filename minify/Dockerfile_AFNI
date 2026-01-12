@@ -1,0 +1,13 @@
+ARG MAKE_JOBS="1"
+ARG DEBIAN_FRONTEND="noninteractive"
+
+# Install AFNI
+FROM buildpack-deps:bookworm AS afni-builder
+WORKDIR /opt/afni
+RUN apt-get -qq update \
+    && apt-get install -yq --no-install-recommends \
+        curl \
+        tcsh
+RUN curl -O https://afni.nimh.nih.gov/pub/dist/bin/misc/@update.afni.binaries
+    && tcsh @update.afni.binaries -package linux_ubuntu_16_64 -bindir /opt/afni
+
